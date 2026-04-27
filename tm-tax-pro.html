@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TM Tax Solution</title>
+
+<style>
+body {margin:0;font-family:Segoe UI;background:#f3f5f9;display:flex}
+
+/* SIDEBAR */
+.sidebar{
+width:240px;background:#0b2a5b;color:#fff;height:100vh;padding:15px
+}
+.sidebar img{width:100%;margin-bottom:20px}
+.sidebar div{padding:12px;cursor:pointer}
+.sidebar div:hover{background:#d4af37;color:black}
+
+/* MAIN */
+.main{flex:1}
+
+/* HEADER */
+.header{
+background:#0b2a5b;color:#fff;padding:15px;
+display:flex;justify-content:space-between
+}
+
+/* DASHBOARD CARDS */
+.cards{display:flex;gap:15px;padding:20px}
+.card{
+background:white;padding:15px;border-radius:10px;
+flex:1;text-align:center;box-shadow:0 2px 6px #ccc
+}
+
+/* GRID */
+.grid{display:flex;gap:20px;padding:20px}
+
+/* BOX */
+.box{
+background:white;padding:20px;border-radius:10px;
+flex:1;box-shadow:0 2px 6px #ccc
+}
+
+/* INPUT */
+input{width:100%;padding:10px;margin:5px 0}
+
+/* BUTTON */
+button{
+padding:10px;background:#0b2a5b;color:white;border:none;cursor:pointer
+}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th{background:#0b2a5b;color:white}
+td,th{padding:8px;border:1px solid #ddd}
+
+/* SERVICES */
+.services{display:flex;gap:15px;padding:20px}
+.service{
+background:white;padding:15px;border-radius:10px;
+flex:1;text-align:center;box-shadow:0 2px 6px #ccc
+}
+
+.gold{color:#d4af37;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<img src="logo.png">
+<div>Dashboard</div>
+<div>Customers</div>
+<div>Services</div>
+<div>Reports</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HEADER -->
+<div class="header">
+<div>TM TAX SOLUTION</div>
+<div>📞 9345699700 | 📍 Tamil Nadu</div>
+</div>
+
+<!-- CARDS -->
+<div class="cards">
+<div class="card">Customers<br><b id="cCount">0</b></div>
+<div class="card">Sales<br><b id="totalSales">0</b></div>
+<div class="card">Purchase<br><b id="totalPurchase">0</b></div>
+<div class="card">GST<br><b id="totalGST">0</b></div>
+</div>
+
+<!-- FORM + SUMMARY -->
+<div class="grid">
+
+<!-- ADD CUSTOMER -->
+<div class="box">
+<h3>Add Customer</h3>
+<input id="name" placeholder="Customer Name">
+<input id="purchase" placeholder="Purchase">
+<input id="sales" placeholder="Sales">
+<button onclick="save()">Save</button>
+</div>
+
+<!-- SUMMARY -->
+<div class="box">
+<h3>Summary</h3>
+<p>Total Sales: ₹ <span id="s1">0</span></p>
+<p>Total Purchase: ₹ <span id="s2">0</span></p>
+<p>GST (18%): ₹ <span id="s3">0</span></p>
+</div>
+
+</div>
+
+<!-- TABLE -->
+<div class="box" style="margin:20px">
+<h3>Customer List</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Purchase</th>
+<th>Sales</th>
+<th>GST</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+<!-- SERVICES -->
+<div class="services">
+<div class="service">GST Monthly Filing</div>
+<div class="service">GST Quarterly Filing</div>
+<div class="service">Registration</div>
+</div>
+
+</div>
+
+<script>
+let editIndex=-1;
+
+function save(){
+let name=nameInput();
+let purchase=num("purchase");
+let sales=num("sales");
+let gst=(sales-purchase)*0.18;
+
+let data=get();
+
+if(editIndex==-1)data.push({name,purchase,sales,gst});
+else{data[editIndex]={name,purchase,sales,gst};editIndex=-1;}
+
+set(data);load();
+}
+
+function load(){
+let data=get();
+let html="",ts=0,tp=0,tg=0;
+
+data.forEach((d,i)=>{
+ts+=d.sales;tp+=d.purchase;tg+=d.gst;
+
+html+=`
+<tr>
+<td>${d.name}</td>
+<td>${d.purchase}</td>
+<td>${d.sales}</td>
+<td class="gold">${d.gst.toFixed(2)}</td>
+<td>
+<button onclick="edit(${i})">Edit</button>
+<button onclick="del(${i})">Del</button>
+</td>
+</tr>`;
+});
+
+table.innerHTML=html;
+cCount.innerText=data.length;
+totalSales.innerText=ts;
+totalPurchase.innerText=tp;
+totalGST.innerText=tg;
+
+s1.innerText=ts;
+s2.innerText=tp;
+s3.innerText=tg.toFixed(2);
+}
+
+function edit(i){
+let d=get()[i];
+name.value=d.name;
+purchase.value=d.purchase;
+sales.value=d.sales;
+editIndex=i;
+}
+
+function del(i){
+let d=get();
+d.splice(i,1);
+set(d);load();
+}
+
+function get(){return JSON.parse(localStorage.getItem("d")||"[]")}
+function set(d){localStorage.setItem("d",JSON.stringify(d))}
+function num(id){return Number(document.getElementById(id).value)||0}
+function nameInput(){return document.getElementById("name").value}
+
+load();
+</script>
+
+</body>
+</html>
